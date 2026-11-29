@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import weakref
 
-from PySide6.QtCore import QParallelAnimationGroup, QPoint, QPointF, QPropertyAnimation, Qt, QTimer
+from PySide6.QtCore import QParallelAnimationGroup, QPoint, QPointF, QPropertyAnimation, Qt, QTimer, qInstallMessageHandler
 from PySide6.QtGui import QEnterEvent
-from PySide6.QtWidgets import QApplication, QWidget
+from PySide6.QtWidgets import QApplication, QDialog, QWidget
 
 import qfluentwidgets
 from qfluentwidgets import (
@@ -19,6 +19,7 @@ from qfluentwidgets import (
     MSFluentWindow,
     MaskDialogBase,
     MenuIndicatorType,
+    MessageBoxBase,
     PopUpAniStackedWidget,
     PushButton,
     StateToolTip,
@@ -188,6 +189,64 @@ def test_mask_dialog_shadow_uses_cached_sibling_and_reclaims(qtbot, fluentApp):
     waitReclaim(qtbot)
     assert dialogRef() is None
     assert shadowRef() is None
+
+
+def test_close_mask_dialog_without_delete_later_stays_alive(qtbot, fluentApp):
+    window = QWidget()
+    qtbot.addWidget(window)
+    window.resize(400, 300)
+    window.show()
+    qtbot.waitExposed(window)
+
+    def openAndClose(shouldAccept: bool) -> int:
+        dialog = MessageBoxBase(window)
+        QTimer.singleShot(50, dialog.yesButton.click if shouldAccept else dialog.cancelButton.click)
+        return dialog.exec()
+
+    assert openAndClose(False) == QDialog.DialogCode.Rejected
+    waitReclaim(qtbot)
+    assert openAndClose(True) == QDialog.DialogCode.Accepted
+    waitReclaim(qtbot)
+    assert window.isVisible() is True
+
+
+def test_open_and_close_mask_dialog_emit_no_recursive_repaint(qtbot, fluentApp):
+    messages = []
+    previous = qInstallMessageHandler(lambda mode, ctx, msg: messages.append(msg))
+    try:
+        window = QWidget()
+        qtbot.addWidget(window)
+        window.resize(400, 300)
+        window.show()
+        qtbot.waitExposed(window)
+
+        dialog = MessageBoxBase(window)
+        QTimer.singleShot(50, dialog.reject)
+        assert dialog.exec() == QDialog.DialogCode.Rejected
+        dialog.deleteLater()
+        waitReclaim(qtbot)
+    finally:
+        qInstallMessageHandler(previous)
+
+    assert not any("Recursive repaint" in m or "Painter not active" in m for m in messages)
+
+
+def test_slide_mask_dialog_completes_and_restores_paint_attribute(qtbot, fluentApp):
+    window = QWidget()
+    qtbot.addWidget(window)
+    window.resize(400, 300)
+    window.show()
+    qtbot.waitExposed(window)
+
+    dialog = MaskDialogBase(window)
+    dialog.slideEdge = Qt.Edge.RightEdge
+    dialog.widget.setFixedSize(200, 300)
+    dialog.show()
+    qtbot.waitUntil(lambda: not dialog.testAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent), timeout=1000)
+
+    dialog.reject()
+    qtbot.waitUntil(lambda: not dialog.isVisible(), timeout=1000)
+    assert dialog.testAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent) is False
 
 
 def test_hide_state_tool_tip_stops_timer(qtbot, fluentApp):
