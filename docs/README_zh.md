@@ -1,86 +1,113 @@
 <p align="center">
   <img width="18%" align="center" src="https://raw.githubusercontent.com/zhiyiYo/PyQt-Fluent-Widgets/master/docs/source/_static/logo.png" alt="logo">
 </p>
-  <h1 align="center">
-  PySide6-Fluent-Widgets
-</h1>
-<p align="center">
-  基于 PySide6 的 Fluent Design 风格组件库
-</p>
 
+<h1 align="center">
+  PySide6-Fluent-Widgets (XiaoYouChR Fork)
+</h1>
+
+<p align="center">
+  <a href="https://github.com/zhiyiYo/PyQt-Fluent-Widgets">PyQt-Fluent-Widgets</a> 的 PySide6 维护分支，为 <a href="https://github.com/XiaoYouChR/Ghost-Downloader-3">Ghost Downloader 3</a> 优化启动速度、内存占用与控件稳定性。
+</p>
 
 <div align="center">
 
-[![Version](https://img.shields.io/pypi/v/pyside6-fluent-widgets?color=%2334D058&label=Version)](https://pypi.org/project/PyQt-Fluent-Widgets)
-[![Download](https://static.pepy.tech/personalized-badge/pyside6-fluent-widgets?period=total&units=international_system&left_color=grey&right_color=brightgreen&left_text=Downloads)]()
-[![GPLv3](https://img.shields.io/badge/License-GPLv3-blue?color=#4ec820)](LICENSE)
-[![Platform Win32 | Linux | macOS](https://img.shields.io/badge/Platform-Win32%20|%20Linux%20|%20macOS-blue?color=#4ec820)]()
+[![Version](https://img.shields.io/github/v/tag/XiaoYouChR/PyQt-Fluent-Widgets?color=%2334D058&label=Version)](https://github.com/XiaoYouChR/PyQt-Fluent-Widgets/tags)
+[![PySide6](https://img.shields.io/badge/PySide6-6.x-41CD52)](https://doc.qt.io/qtforpython-6/)
+[![GPLv3](https://img.shields.io/badge/License-GPLv3-blue?color=%234ec820)](../LICENSE)
+[![Platform](https://img.shields.io/badge/Platform-Win32%20%7C%20Linux%20%7C%20macOS-blue?color=%234ec820)]()
 
 </div>
 
 <p align="center">
-<a href="../README.md">English</a> | 简体中文 | <a href="https://qfluentwidgets.com/">官网</a>
+  <a href="../README.md">English</a> | 简体中文 | <a href="https://qfluentwidgets.com/zh/">上游文档</a>
 </p>
 
-![Interface](https://raw.githubusercontent.com/zhiyiYo/PyQt-Fluent-Widgets/master/docs/source/_static/Interface.jpg)
+<p align="center">
+  <a href="https://github.com/XiaoYouChR/Ghost-Downloader-3">
+    <img src="./source/_static/Interface.jpg" alt="Ghost Downloader 3">
+  </a>
+</p>
 
+## 主要改动
 
-## 安装📥
-安装轻量版 (亚克力组件不可用)：
+基于上游 `PySide6` `v1.11.3`。版本 tag 采用四段号：`v1.11.3.3` 表示上游 `v1.11.3` 加本分支第 `3` 次修订。
+
+- **显式生命周期**：调用 `qfluentwidgets.load(app)` 加载资源与样式。应用退出时自动调用 `unload()` 清理。
+- **更快启动、更低内存**：用二进制 `resource.rcc` 替代 9.8 万行的 `resource.py`。顶层符号按需导出。移除未使用的演示图片。
+- **应用级 QSS**：将 16 份控件样式移至 `QApplication` 级。修复未初始化控件被重置字体，以及 macOS 按钮边距异常。
+- **更低运行开销**：用 Qt 6 `colorScheme` 替代主题轮询。控件隐藏时暂停动画。缓存内置 SVG 渲染器。
+- **更流畅的 MaskDialog**：用缓存兄弟层绘制阴影，避免阻断滚动平移。新增边缘滑入滑出动画（`slideEdge`），修复关闭时崩溃。
+- **内存泄漏与 PySide6 6.10 修复**：修复 5 处 Delegate 内存泄漏。将 `QListWidgetItem` 所有权留在 Python 侧，避免 Shiboken 包装器失效。
+
+## 安装
+
+使用 `uv`：
+
 ```shell
-pip install PySide6-Fluent-Widgets -i https://pypi.org/simple/
-```
-安装完整版：
-```shell
-pip install "PySide6-Fluent-Widgets[full]" -i https://pypi.org/simple/
-```
-
-
-[商用高级版](https://qfluentwidgets.com/zh/pages/pro) 组件库包含更多组件，可从 [发行页面](https://github.com/zhiyiYo/PyQt-Fluent-Widgets/releases) 下载体验编译好的示例程序 `PyQt-Fluent-Widgets-Pro-Gallery.zip`。
-
-C++ QFluentWidgets 组件库非开源，可从 [发行页面](https://github.com/zhiyiYo/PyQt-Fluent-Widgets/releases) 下载体验编译好的示例程序 `C++_QFluentWidgets.zip`，价格见 [官网](https://qfluentwidgets.com/zh/price)。
-
-> [!Warning]
-> 请勿同时安装 PyQt-Fluent-Widgets、PyQt6-Fluent-Widgets、PySide2-Fluent-Widgets 和 PySide6-Fluent-Widgets，因为他们的包名都是 `qfluentwidgets`
-
-
-## 运行示例▶️
-使用 pip 安装好 PySide6-Fluent-Widgets 包并下载好此仓库的代码之后，就可以运行 examples 目录下的任意示例程序，比如：
-```shell
-cd examples/gallery
-python demo.py
+uv add "pyside6-fluent-widgets @ git+https://github.com/XiaoYouChR/PyQt-Fluent-Widgets.git@v1.11.3.3"
 ```
 
-如果遇到 `ImportError: cannot import name 'XXX' from 'qfluentwidgets'`，这表明安装的包版本过低。可以按照上面的安装指令将 pypi 源替换为 https://pypi.org/simple 并重新安装.
+或在 `pyproject.toml` 中固定版本：
 
-## 在线文档📕
-想要了解 PyQt-Fluent-Widgets 的正确使用姿势？请仔细阅读 [帮助文档](https://qfluentwidgets.com/zh/) 👈
+```toml
+[project]
+dependencies = ["pyside6-fluent-widgets>=1.11.3.3"]
 
-## 许可证📄
-PySide6-Fluent-Widgets 使用双许可证。非商业用途使用 [GPLv3](../LICENSE) 许可证进行授权，商用请购买 [商用许可证](https://qfluentwidgets.com/zh/price) 以获得商用授权。
+[tool.uv.sources]
+pyside6-fluent-widgets = { git = "https://github.com/XiaoYouChR/PyQt-Fluent-Widgets.git", tag = "v1.11.3.3" }
+```
 
-组件库受软件著作权保护，软著登字第12532763号，任何盗用、破解组件库或未经授权的商业使用均被视为侵权行为。
+使用 `pip`：
 
-Copyright © 2021 by zhiyiYo.
+```shell
+# 轻量版
+pip install "git+https://github.com/XiaoYouChR/PyQt-Fluent-Widgets.git@v1.11.3.3"
 
+# 完整版（包含 AcrylicLabel 依赖）
+pip install "PySide6-Fluent-Widgets[full] @ git+https://github.com/XiaoYouChR/PyQt-Fluent-Widgets.git@v1.11.3.3"
+```
 
+> [!WARNING]
+> 请勿将本分支与上游 `PyQt-Fluent-Widgets`、`PyQt6-Fluent-Widgets`、`PySide2-Fluent-Widgets` 或 `PySide6-Fluent-Widgets` 同时安装。它们的包名均为 `qfluentwidgets`。
 
-## Fluent Client🚩
-[Fluent Client](https://qfluentwidgets.com/zh/pages/designer) 集成了设计师插件和脚手架功能，支持在 Designer 中直接拖拽使用 QFluentWidgets 的组件，所见即所得，让现代化界面搭建如丝般顺滑！可在 [淘宝](https://item.taobao.com/item.htm?ft=t&id=767961666600) 购买使用 Fluent Client。
+## 快速上手
 
-![Fluent Designer](./source/_static/Designer_plugin.jpg)
+本分支不会在 `import` 时加载资源。创建 `QApplication` 后调用一次 `qfluentwidgets.load(app)`：
 
-## 问题反馈💡
-如果在使用过程中遇到问题，请先查阅官网文档。若确认问题为组件库的 bug，请将操作系统信息、组件库版本、最小复现代码和复现步骤发送至 [shokokawaii@outlook.com](mailto:shokokawaii@outlook.com)。
+```python
+import sys
+from PySide6.QtWidgets import QApplication
+import qfluentwidgets
+from qfluentwidgets import PushButton
 
+app = QApplication(sys.argv)
+qfluentwidgets.load(app)
 
-## 另见👀
-下面是一些基于 PyQt-Fluent-Widgets 的项目：
-* [**zhiyiYo/Fluent-M3U8**: 美观易用的跨平台 m3u8 下载器](https://fluent-m3u8.org)
-* [**zhiyiYo/Groove**: 基于 PyQt5 的跨平台音乐播放器](https://github.com/zhiyiYo/Groove)
-* [**zhiyiYo/Alpha-Gobang-Zero**: 基于强化学习的五子棋机器人](https://github.com/zhiyiYo/Alpha-Gobang-Zero)
+button = PushButton("Hello Fluent")
+button.show()
+sys.exit(app.exec())
+```
 
-## 参考
-* [**Windows design**: Design guidelines and toolkits for creating native app experiences](https://learn.microsoft.com/zh-cn/windows/apps/design/)
-* [**Microsoft/WinUI-Gallery**: An app demonstrates the controls available in WinUI and the Fluent Design System](https://github.com/microsoft/WinUI-Gallery)
+注意事项：
 
+- **生命周期**：`load(app)` 会把 `unload()` 绑定到 `app.aboutToQuit`。在测试中反复重建 `QApplication` 时，请手动调用 `qfluentwidgets.unload()`。
+- **演示图片**：`qfluentwidgets/_rc/images/controls/` 下的图片已移除。
+- **滑入滑出弹窗**：在 `MaskDialogBase` 子类上设置 `dialog.slideEdge = Qt.Edge.RightEdge`（可选 `LeftEdge`、`TopEdge`、`BottomEdge`）即可启用边缘滑入滑出。
+
+## 开发与测试
+
+```shell
+# 重建懒导出表、resource.rcc 并执行分支检查
+python tools/build_fork.py
+
+# 运行单元测试
+pytest
+```
+
+## 许可证与致谢
+
+- 上游项目：[zhiyiYo/PyQt-Fluent-Widgets](https://github.com/zhiyiYo/PyQt-Fluent-Widgets)（[文档](https://qfluentwidgets.com/zh/)）
+- 许可证：沿用上游双许可，非商业用途遵循 [GPLv3](../LICENSE)。Copyright © 2021 by zhiyiYo.
+- 问题反馈：[GitHub Issues](https://github.com/XiaoYouChR/PyQt-Fluent-Widgets/issues)
+- 驱动项目：[XiaoYouChR/Ghost-Downloader-3](https://github.com/XiaoYouChR/Ghost-Downloader-3)

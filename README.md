@@ -1,87 +1,113 @@
 <p align="center">
   <img width="18%" align="center" src="https://raw.githubusercontent.com/zhiyiYo/PyQt-Fluent-Widgets/master/docs/source/_static/logo.png" alt="logo">
 </p>
-  <h1 align="center">
-  PySide6-Fluent-Widgets
+
+<h1 align="center">
+  PySide6-Fluent-Widgets (XiaoYouChR Fork)
 </h1>
+
 <p align="center">
-  A fluent design widgets library based on PySide6
+  A faster, cleaner PySide6 fork of <a href="https://github.com/zhiyiYo/PyQt-Fluent-Widgets">PyQt-Fluent-Widgets</a>, maintained for <a href="https://github.com/XiaoYouChR/Ghost-Downloader-3">Ghost Downloader 3</a>.
 </p>
 
 <div align="center">
 
-[![Version](https://img.shields.io/pypi/v/pyside6-fluent-widgets?color=%2334D058&label=Version)](https://pypi.org/project/PyQt-Fluent-Widgets)
-[![Download](https://static.pepy.tech/personalized-badge/pyside6-fluent-widgets?period=total&units=international_system&left_color=grey&right_color=brightgreen&left_text=Downloads)]()
-[![GPLv3](https://img.shields.io/badge/License-GPLv3-blue?color=#4ec820)](LICENSE)
-[![Platform Win32 | Linux | macOS](https://img.shields.io/badge/Platform-Win32%20|%20Linux%20|%20macOS-blue?color=#4ec820)]()
+[![Version](https://img.shields.io/github/v/tag/XiaoYouChR/PyQt-Fluent-Widgets?color=%2334D058&label=Version)](https://github.com/XiaoYouChR/PyQt-Fluent-Widgets/tags)
+[![PySide6](https://img.shields.io/badge/PySide6-6.x-41CD52)](https://doc.qt.io/qtforpython-6/)
+[![GPLv3](https://img.shields.io/badge/License-GPLv3-blue?color=%234ec820)](LICENSE)
+[![Platform](https://img.shields.io/badge/Platform-Win32%20%7C%20Linux%20%7C%20macOS-blue?color=%234ec820)]()
 
 </div>
 
-
 <p align="center">
-English | <a href="docs/README_zh.md">简体中文</a> | <a href="https://qfluentwidgets.com/">官网</a>
+  English | <a href="docs/README_zh.md">简体中文</a> | <a href="https://qfluentwidgets.com/">Upstream Docs</a>
 </p>
 
-![Interface](https://raw.githubusercontent.com/zhiyiYo/PyQt-Fluent-Widgets/master/docs/source/_static/Interface.jpg)
+<p align="center">
+  <a href="https://github.com/XiaoYouChR/Ghost-Downloader-3">
+    <img src="docs/source/_static/Interface.jpg" alt="Ghost Downloader 3">
+  </a>
+</p>
 
+## What Changed
+
+Based on upstream `PySide6` `v1.11.3`. Tags use four parts: `v1.11.3.3` means upstream `v1.11.3` plus fork revision `3`.
+
+- **Explicit lifecycle**: Call `qfluentwidgets.load(app)` to load resources and stylesheets. `unload()` runs automatically when the app quits.
+- **Faster startup, less memory**: Uses a binary `resource.rcc` instead of the 98k-line `resource.py`. Exports load on demand. Unused demo images are removed.
+- **Application-level QSS**: Moves 16 widget stylesheets to `QApplication`. Fixes font resets on unpolished widgets and button margins on macOS.
+- **Lower runtime overhead**: Uses Qt 6 `colorScheme` instead of polling. Pauses animations on hidden widgets. Caches built-in SVG renderers.
+- **Smoother MaskDialog**: Draws shadows on a cached sibling layer so scroll areas stay fast. Adds edge slide animations (`slideEdge`) and fixes close-time crashes.
+- **Leak and PySide6 6.10 fixes**: Fixes 5 delegate memory leaks. Keeps `QListWidgetItem` ownership in Python to avoid stale Shiboken wrappers.
 
 ## Install
-To install lite version for PyQt5:
+
+With `uv`:
+
 ```shell
-pip install PySide6-Fluent-Widgets -i https://pypi.org/simple/
-```
-Or install full-featured version (`AcrylicLabel` is  available):
-```shell
-pip install "PySide6-Fluent-Widgets[full]" -i https://pypi.org/simple/
+uv add "pyside6-fluent-widgets @ git+https://github.com/XiaoYouChR/PyQt-Fluent-Widgets.git@v1.11.3.3"
 ```
 
-The [Pro version](https://qfluentwidgets.com/pages/pro) library contains more advance components. You can download `PyQt-Fluent-Widgets-Pro-Gallery.zip` from the [release page](https://github.com/zhiyiYo/PyQt-Fluent-Widgets/releases) for preview purposes.
+Or in `pyproject.toml`:
 
-C++ QFluentWidgets require purchasing a license from the [official website](https://qfluentwidgets.com/price). You can also download the compiled demo `C++_QFluentWidgets.zip` from the [release page](https://github.com/zhiyiYo/PyQt-Fluent-Widgets/releases).
+```toml
+[project]
+dependencies = ["pyside6-fluent-widgets>=1.11.3.3"]
 
-> [!Warning]
-> Don't install PyQt-Fluent-Widgets, PyQt6-Fluent-Widgets, PySide2-Fluent-Widgets and PySide6-Fluent-Widgets at the same time, because their package names are all `qfluentwidgets`.
-
-
-## Run Example
-After installing PySide6-Fluent-Widgets package using pip, you can run any demo in the examples directory, for example:
-```shell
-cd examples/gallery
-python demo.py
+[tool.uv.sources]
+pyside6-fluent-widgets = { git = "https://github.com/XiaoYouChR/PyQt-Fluent-Widgets.git", tag = "v1.11.3.3" }
 ```
 
-If you encounter `ImportError: cannot import name 'XXX' from 'qfluentwidgets'`, it indicates that the package version you installed is too low. You can replace the mirror source with https://pypi.org/simple and reinstall again.
+With `pip`:
 
-## Documentation
-Want to know more about PySide6-Fluent-Widgets? Please read the [help document](https://qfluentwidgets.com) 👈
+```shell
+# Lite version
+pip install "git+https://github.com/XiaoYouChR/PyQt-Fluent-Widgets.git@v1.11.3.3"
 
+# Full version (adds AcrylicLabel dependencies)
+pip install "PySide6-Fluent-Widgets[full] @ git+https://github.com/XiaoYouChR/PyQt-Fluent-Widgets.git@v1.11.3.3"
+```
 
-## License
-PySide6-Fluent-Widgets adopts dual licenses. Non-commercial usage is licensed under [GPLv3](./LICENSE). For commercial purposes, please purchase [commercial license](https://qfluentwidgets.com/price) to support the development of this project.
+> [!WARNING]
+> Do not install this fork with upstream `PyQt-Fluent-Widgets`, `PyQt6-Fluent-Widgets`, `PySide2-Fluent-Widgets`, or `PySide6-Fluent-Widgets`. They share the `qfluentwidgets` package name.
 
-Copyright © 2021 by zhiyiYo.
+## Quick Start
 
+This fork does not load resources on import. Call `qfluentwidgets.load(app)` once after you create `QApplication`:
 
-## Work with Designer
-[Fluent Client](https://www.youtube.com/watch?v=7UCmcsOlhTk) integrates designer plugins, supporting direct drag-and-drop usage of QFluentWidgets components in Designer. You can purchase the client from [TaoBao](https://item.taobao.com/item.htm?ft=t&id=767961666600) or [Afdian](https://afdian.com/item/6726fcc4247311ef8c6852540025c377).
+```python
+import sys
+from PySide6.QtWidgets import QApplication
+import qfluentwidgets
+from qfluentwidgets import PushButton
 
-![Fluent Designer](./docs/source/_static/Designer_plugin.jpg)
+app = QApplication(sys.argv)
+qfluentwidgets.load(app)
 
-## Issue Reporting
-If you encounter any problems while using the library, please first check the official documentation. If the issue is confirmed to be a bug in the library, please send the following information to [shokokawaii@outlook.com](mailto:shokokawaii@outlook.com):
+button = PushButton("Hello Fluent")
+button.show()
+sys.exit(app.exec())
+```
 
-- Operating system information
-- QFluentWidgets Library version
-- Minimal reproducible code
-- Steps to reproduce
+Key notes:
 
+- **Lifecycle**: `load(app)` connects `unload()` to `app.aboutToQuit`. Call `qfluentwidgets.unload()` manually if you recreate `QApplication` in tests.
+- **Demo images**: Files under `qfluentwidgets/_rc/images/controls/` are removed.
+- **Slide dialogs**: Set `dialog.slideEdge = Qt.Edge.RightEdge` (or `LeftEdge`, `TopEdge`, `BottomEdge`) on a `MaskDialogBase` subclass to slide in and out.
 
-## See Also
-Here are some projects based on PyQt-Fluent-Widgets:
-* [**zhiyiYo/Fluent-M3U8**: A cross-platform m3u8 downloader](https://fluent-m3u8.org)
-* [**zhiyiYo/Groove**: A cross-platform music player based on PyQt5](https://github.com/zhiyiYo/Groove)
-* [**zhiyiYo/Alpha-Gobang-Zero**: A gobang robot based on reinforcement learning](https://github.com/zhiyiYo/Alpha-Gobang-Zero)
+## Development
 
-## Reference
-* [**Windows design**: Design guidelines and toolkits for creating native app experiences](https://learn.microsoft.com/zh-cn/windows/apps/design/)
-* [**Microsoft/WinUI-Gallery**: An app demonstrates the controls available in WinUI and the Fluent Design System](https://github.com/microsoft/WinUI-Gallery)
+```shell
+# Rebuild lazy exports, resource.rcc, and run fork checks
+python tools/build_fork.py
+
+# Run unit tests
+pytest
+```
+
+## License & Credits
+
+- Upstream: [zhiyiYo/PyQt-Fluent-Widgets](https://github.com/zhiyiYo/PyQt-Fluent-Widgets) ([Docs](https://qfluentwidgets.com/))
+- License: Dual-licensed following upstream. Non-commercial use is under [GPLv3](LICENSE). Copyright © 2021 by zhiyiYo.
+- Issues: [GitHub Issues](https://github.com/XiaoYouChR/PyQt-Fluent-Widgets/issues)
+- Used by: [XiaoYouChR/Ghost-Downloader-3](https://github.com/XiaoYouChR/Ghost-Downloader-3)
