@@ -3,6 +3,7 @@ from __future__ import annotations
 import sys
 import weakref
 
+import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QImage
 from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
@@ -16,7 +17,9 @@ from qfluentwidgets import (
     ComboBox,
     FluentIcon,
     FluentStyleSheet,
+    FolderListDialog,
     LineEdit,
+    MessageDialog,
     PlainTextEdit,
     PrimaryPushButton,
     PrimarySplitPushButton,
@@ -336,3 +339,35 @@ def test_apply_app_qss_aligns_push_button_layout_geometry(qtbot, fluentApp):
         qtbot.waitExposed(container)
 
         assert layout.itemAt(0).geometry() == widget.geometry()
+
+
+@pytest.mark.parametrize(
+    ("theme", "expectedRgb"),
+    [
+        (Theme.LIGHT, (255, 255, 255)),
+        (Theme.DARK, (23, 23, 23)),
+    ],
+)
+def test_show_legacy_dialogs_paint_panel_background(qtbot, fluentApp, theme, expectedRgb):
+    setTheme(theme)
+    window = QWidget()
+    window.setObjectName("hostWindow")
+    window.setStyleSheet("#hostWindow { background: rgb(0, 128, 255); }")
+    qtbot.addWidget(window)
+    window.resize(600, 450)
+    window.show()
+    qtbot.waitExposed(window)
+
+    for dialog in (
+        FolderListDialog([], "Title", "Content", window),
+        MessageDialog("Title", "Content", window),
+    ):
+        dialog.show()
+        qtbot.waitUntil(lambda d=dialog: not d.testAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent), timeout=1000)
+        image = window.grab().toImage()
+        ratio = image.devicePixelRatio()
+        rect = dialog.widget.geometry()
+        pixel = image.pixelColor(int(rect.center().x() * ratio), int((rect.top() + 5) * ratio))
+        assert (pixel.red(), pixel.green(), pixel.blue()) == expectedRgb
+        dialog.hide()
+        dialog.deleteLater()

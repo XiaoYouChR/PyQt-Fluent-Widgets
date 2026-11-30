@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import weakref
 
+import pytest
 from PySide6.QtCore import QParallelAnimationGroup, QPoint, QPointF, QPropertyAnimation, Qt, QTimer, qInstallMessageHandler
 from PySide6.QtGui import QEnterEvent
 from PySide6.QtWidgets import QApplication, QDialog, QWidget
@@ -19,6 +20,7 @@ from qfluentwidgets import (
     MSFluentWindow,
     MaskDialogBase,
     MenuIndicatorType,
+    MessageBox,
     MessageBoxBase,
     PopUpAniStackedWidget,
     PushButton,
@@ -247,6 +249,48 @@ def test_slide_mask_dialog_completes_and_restores_paint_attribute(qtbot, fluentA
     dialog.reject()
     qtbot.waitUntil(lambda: not dialog.isVisible(), timeout=1000)
     assert dialog.testAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent) is False
+
+
+@pytest.mark.parametrize("theme", [Theme.LIGHT, Theme.DARK])
+def test_open_and_close_message_box_preserve_rounded_corners(qtbot, fluentApp, theme):
+    setTheme(theme)
+    window = QWidget()
+    window.setObjectName("hostWindow")
+    window.setStyleSheet("#hostWindow { background: rgb(0, 128, 255); }")
+    qtbot.addWidget(window)
+    window.resize(500, 360)
+    window.show()
+    qtbot.waitExposed(window)
+
+    dialog = MessageBox("Title", "Content text", window)
+    dialog.show()
+    qtbot.wait(80)
+    fadeIn = dialog.grab().toImage()
+
+    qtbot.waitUntil(lambda: not dialog.testAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent), timeout=1000)
+    dialog.reject()
+    assert dialog.testAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent) is True
+    fadeOut = dialog.grab().toImage()
+    qtbot.waitUntil(lambda: not dialog.isVisible(), timeout=1000)
+
+    rect = dialog.widget.geometry()
+    corners = (
+        (rect.left() + 1, rect.top() + 1),
+        (rect.right() - 1, rect.top() + 1),
+        (rect.left() + 1, rect.bottom() - 1),
+        (rect.right() - 1, rect.bottom() - 1),
+    )
+    for image in (fadeIn, fadeOut):
+        ratio = image.devicePixelRatio()
+        for x, y in corners:
+            pixel = image.pixelColor(int(x * ratio), int(y * ratio))
+            assert pixel.red() <= 2
+            assert pixel.blue() > 120
+
+    ratio = fadeOut.devicePixelRatio()
+    interior = fadeOut.pixelColor(int(rect.center().x() * ratio), int((rect.top() + 10) * ratio))
+    assert abs(interior.blue() - interior.red()) <= 2
+    assert interior.red() > 200 if theme == Theme.LIGHT else 20 <= interior.red() <= 60
 
 
 def test_hide_state_tool_tip_stops_timer(qtbot, fluentApp):

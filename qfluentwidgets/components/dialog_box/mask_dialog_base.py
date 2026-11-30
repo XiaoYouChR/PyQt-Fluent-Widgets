@@ -74,11 +74,12 @@ def buildPanel(dialog: 'MaskDialogBase') -> tuple[QPoint, QPixmap]:
         painter.drawPixmap(shadow.pos() - bounds.topLeft(), shadow._pixmap)
         painter.end()
 
+    # 不传 DrawWindowBackground，避免把圆角外区域填成不透明矩形底色
     panel.render(
         pixmap,
         panel.pos() - bounds.topLeft(),
         QRegion(),
-        QWidget.RenderFlag.DrawWindowBackground | QWidget.RenderFlag.DrawChildren,
+        QWidget.RenderFlag.DrawChildren,
     )
     return bounds.topLeft(), pixmap
 

@@ -1,4 +1,4 @@
-.QWidget {
+#centerWidget, .QWidget {
     background-color: rgb(23, 23, 23);
     border: 1px solid rgb(53, 53, 53);
 }
