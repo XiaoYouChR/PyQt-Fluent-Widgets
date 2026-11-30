@@ -38,7 +38,6 @@ def load(app: QApplication) -> None:
     _appRef = weakref.ref(app)
     from . import style_sheet
     style_sheet.installAppBundle(app)
-    app.aboutToQuit.connect(unload)
 
 
 def unload() -> None:
@@ -52,11 +51,6 @@ def unload() -> None:
 
     app = ref()
     liveApp = app if app is not None and isValid(app) else None
-    if liveApp is not None:
-        try:
-            liveApp.aboutToQuit.disconnect(unload)
-        except (RuntimeError, TypeError):
-            pass
 
     from . import style_sheet
     style_sheet.resetAppBundle(liveApp)

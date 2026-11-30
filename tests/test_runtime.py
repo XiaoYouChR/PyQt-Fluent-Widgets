@@ -37,6 +37,15 @@ def test_load_and_unload_toggle_resources(qapp):
     qfluentwidgets.unload()
 
 
+def test_about_to_quit_does_not_unload(qapp):
+    qfluentwidgets.load(qapp)
+    before = qapp.styleSheet()
+    qapp.aboutToQuit.emit()
+    assert QFile.exists(":/qfluentwidgets/qss/light/button.qss")
+    assert qapp.styleSheet() == before
+    qfluentwidgets.unload()
+
+
 def test_load_invalid_app_raises():
     with pytest.raises(TypeError):
         qfluentwidgets.load("not-an-app")  # type: ignore[arg-type]
