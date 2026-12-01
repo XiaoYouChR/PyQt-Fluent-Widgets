@@ -28,7 +28,8 @@ MessageBox #buttonGroup {
     border: none;
 }
 
-QLabel#titleLabel {
+Dialog > .QLabel#titleLabel,
+#centerWidget > .QLabel#titleLabel {
     font: 20px --FontFamilies;
     padding: 0;
 }

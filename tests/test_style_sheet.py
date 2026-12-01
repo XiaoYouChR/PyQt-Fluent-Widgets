@@ -7,6 +7,7 @@ import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QImage
 from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
+from qframelesswindow import FramelessDialog
 
 import qfluentwidgets
 from qfluentwidgets import (
@@ -15,10 +16,13 @@ from qfluentwidgets import (
     CardWidget,
     CheckBox,
     ComboBox,
+    Dialog,
     FluentIcon,
     FluentStyleSheet,
+    FluentTitleBar,
     FolderListDialog,
     LineEdit,
+    MessageBox,
     MessageDialog,
     PlainTextEdit,
     PrimaryPushButton,
@@ -26,6 +30,7 @@ from qfluentwidgets import (
     PushButton,
     ScrollArea,
     SettingCard,
+    SplitTitleBar,
     SwitchButton,
     TextBrowser,
     TextEdit,
@@ -371,3 +376,40 @@ def test_show_legacy_dialogs_paint_panel_background(qtbot, fluentApp, theme, exp
         assert (pixel.red(), pixel.green(), pixel.blue()) == expectedRgb
         dialog.hide()
         dialog.deleteLater()
+
+
+@pytest.mark.parametrize("theme", [Theme.LIGHT, Theme.DARK])
+def test_dialog_qss_scopes_title_label_without_clobbering_title_bar(qtbot, fluentApp, theme):
+    setTheme(theme)
+
+    dialog = Dialog("Dialog Title", "Dialog Body")
+    qtbot.addWidget(dialog)
+    dialog.show()
+
+    host = QWidget()
+    host.resize(600, 450)
+    qtbot.addWidget(host)
+    host.show()
+
+    messageBox = MessageBox("Box Title", "Box Body", host)
+    messageBox.show()
+
+    titleBars = []
+    for titleBarClass in (FluentTitleBar, SplitTitleBar):
+        wrapper = FramelessDialog()
+        titleBar = titleBarClass(wrapper)
+        wrapper.setTitleBar(titleBar)
+        wrapper.setWindowTitle("Standalone Title")
+        FluentStyleSheet.DIALOG.apply(wrapper)
+        qtbot.addWidget(wrapper)
+        wrapper.show()
+        titleBars.append(titleBar)
+
+    qtbot.waitExposed(dialog)
+    assert dialog.titleLabel.font().pixelSize() == 20
+    assert messageBox.titleLabel.font().pixelSize() == 20
+    for titleBar in titleBars:
+        assert titleBar.titleLabel.font().pixelSize() == 13
+
+    messageBox.hide()
+    messageBox.deleteLater()
